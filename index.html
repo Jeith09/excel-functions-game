@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Functions Arcade - Grading Sheet Master</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #00ff88;
+            --secondary-color: #ff00ff;
+            --accent-color: #00d4ff;
+            --dark-bg: #0a0a0f;
+            --card-bg: #1a1a2e;
+            --text-light: #e0e0e0;
+            --success: #00ff88;
+            --error: #ff4444;
+            --warning: #ffaa00;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .arcade-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(0deg, rgba(0, 255, 136, 0.03) 0px, transparent 1px, transparent 2px, rgba(0, 255, 136, 0.03) 3px),
+                repeating-linear-gradient(90deg, rgba(0, 255, 136, 0.03) 0px, transparent 1px, transparent 2px, rgba(0, 255, 136, 0.03) 3px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Bebas Neue', cursive;
+            letter-spacing: 2px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .welcome-screen h1 {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            color: var(--primary-color);
+            text-shadow: 0 0 20px var(--primary-color);
+            margin-bottom: 20px;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px var(--primary-color), 0 0 30px var(--primary-color); }
+            50% { text-shadow: 0 0 30px var(--primary-color), 0 0 50px var(--primary-color); }
+        }
+
+        .subtitle {
+            font-family: 'Century Gothic', 'Roboto', sans-serif;
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            color: var(--accent-color);
+            margin-bottom: 40px;
+        }
+
+        .input-group {
+            max-width: 500px;
+            margin: 30px auto;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-family: 'Century Gothic', 'Roboto', sans-serif;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            background: var(--card-bg);
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 1rem;
+            font-family: 'Roboto', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-family: 'Bebas Neue', cursive;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            border: none;
+            border-radius: 8px;
+            color: var(--dark-bg);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 255, 136, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+        }
+
+        /* Function Selection Screen */
+        .function-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .function-card {
+            background: var(--card-bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .function-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .function-card:hover::before {
+            left: 100%;
+        }
+
+        .function-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .function-card.completed {
+            border-color: var(--success);
+            background: linear-gradient(135deg, var(--card-bg), rgba(0, 255, 136, 0.1));
+        }
+
+        .function-card.completed::after {
+            content: '✓';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 2rem;
+            color: var(--success);
+        }
+
+        .function-card h3 {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .function-card p {
+            font-family: 'Century Gothic', 'Roboto', sans-serif;
+            color: var(--text-light);
+        }
+
+        /* Tutorial Screen */
+        .tutorial-content {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+
+        .tutorial-content h2 {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .tutorial-content h3 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin: 30px 0 15px 0;
+        }
+
+        .code-block {
+            background: #0d0d15;
+            border-left: 4px solid var(--primary-color);
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            color: var(--primary-color);
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+
+        .example-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .example-table th,
+        .example-table td {
+            padding: 15px;
+            text-align: left;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .example-table th {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--primary-color);
+            font-family: 'Bebas Neue', cursive;
+            letter-spacing: 1px;
+        }
+
+        /* LIVE SPREADSHEET SIMULATION */
+        .spreadsheet-simulator {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+            border: 2px solid var(--accent-color);
+        }
+
+        .spreadsheet-simulator h3 {
+            color: var(--accent-color);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .excel-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: #0d0d15;
+            font-family: 'Courier New', monospace;
+        }
+
+        .excel-table th,
+        .excel-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            min-width: 80px;
+        }
+
+        .excel-table th {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .excel-table .row-header {
+            background: rgba(0, 255, 136, 0.15);
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .excel-table .result-cell {
+            background: rgba(0, 212, 255, 0.1);
+            color: var(--accent-color);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .formula-test-area {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(0, 212, 255, 0.05);
+            border-radius: 8px;
+            border: 1px solid var(--accent-color);
+        }
+
+        .formula-test-area input {
+            width: 100%;
+            padding: 12px;
+            background: #0d0d15;
+            border: 2px solid var(--accent-color);
+            border-radius: 6px;
+            color: var(--text-light);
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            margin: 10px 0;
+        }
+
+        .live-result {
+            padding: 15px;
+            background: #0d0d15;
+            border-left: 4px solid var(--success);
+            border-radius: 6px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .live-result.error {
+            border-left-color: var(--error);
+            color: var(--error);
+        }
+
+        .live-result.success {
+            border-left-color: var(--success);
+            color: var(--success);
+        }
+
+        /* Exercise Area */
+        .exercise-area {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+
+        .exercise-area h3 {
+            font-size: 2rem;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+        }
+
+        .exercise-question {
+            background: rgba(0, 212, 255, 0.05);
+            border-left: 4px solid var(--accent-color);
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 15px;
+            background: #0d0d15;
+            border: 2px solid var(--accent-color);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            margin: 15px 0;
+        }
+
+        .hint-btn {
+            background: linear-gradient(135deg, var(--warning), var(--secondary-color));
+        }
+
+        .hint-box {
+            display: none;
+            background: rgba(255, 170, 0, 0.1);
+            border-left: 4px solid var(--warning);
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 6px;
+        }
+
+        .hint-box.show {
+            display: block;
+        }
+
+        .feedback {
+            display: none;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-family: 'Century Gothic', 'Roboto', sans-serif;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.success {
+            background: rgba(0, 255, 136, 0.1);
+            border-left: 4px solid var(--success);
+            color: var(--success);
+        }
+
+        .feedback.error {
+            background: rgba(255, 68, 68, 0.1);
+            border-left: 4px solid var(--error);
+            color: var(--error);
+        }
+
+        /* Navigation */
+        .navigation-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 20px;
+            height: 40px;
+            margin: 30px 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            height: 100%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.2rem;
+            color: var(--dark-bg);
+        }
+
+        .stats-panel {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 2px solid var(--primary-color);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            font-family: 'Bebas Neue', cursive;
+        }
+
+        .stat-label {
+            font-family: 'Century Gothic', 'Roboto', sans-serif;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        /* Completion Screen */
+        .completion-screen {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .trophy {
+            font-size: 8rem;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* CERTIFICATE STYLES */
+        .certificate {
+            background: white;
+            color: #000;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 60px;
+            border-radius: 20px;
+            box-shadow: 0 10px 50px rgba(0, 255, 136, 0.3);
+            border: 15px solid;
+            border-image: linear-gradient(135deg, var(--primary-color), var(--accent-color)) 1;
+            position: relative;
+            font-family: 'Times New Roman', serif;
+        }
+
+        .certificate-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .certificate-logo {
+            font-size: 4rem;
+            color: #1a1a2e;
+            margin-bottom: 10px;
+        }
+
+        .certificate h2 {
+            font-size: 3rem;
+            color: #1a1a2e;
+            margin: 20px 0;
+            font-family: 'Bebas Neue', cursive;
+            letter-spacing: 4px;
+        }
+
+        .certificate-subtitle {
+            font-size: 1.3rem;
+            color: #555;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        .certificate-title {
+            font-size: 2rem;
+            color: #00d4ff;
+            font-weight: bold;
+            margin: 30px 0;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .certificate-body {
+            text-align: center;
+            line-height: 2;
+            font-size: 1.2rem;
+            color: #333;
+        }
+
+        .recipient-name {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #00ff88;
+            display: block;
+            margin: 20px 0;
+            text-transform: uppercase;
+            font-family: 'Bebas Neue', cursive;
+            letter-spacing: 2px;
+        }
+
+        .certificate-details {
+            margin: 40px 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            text-align: left;
+        }
+
+        .detail-item {
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            border-left: 4px solid #00ff88;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #555;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .detail-value {
+            font-size: 1.2rem;
+            color: #000;
+            margin-top: 5px;
+        }
+
+        .signature-section {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 60px;
+            padding-top: 40px;
+        }
+
+        .signature-block {
+            text-align: center;
+            min-width: 250px;
+        }
+
+        .signature-line {
+            border-top: 2px solid #000;
+            margin-bottom: 10px;
+            padding-top: 5px;
+        }
+
+        .signature-label {
+            font-size: 0.9rem;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .signature-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #000;
+            margin-top: 5px;
+        }
+
+        .certificate-seal {
+            position: absolute;
+            bottom: 40px;
+            right: 60px;
+            width: 100px;
+            height: 100px;
+            border: 3px solid #00ff88;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #00ff88;
+            text-align: center;
+            padding: 10px;
+            transform: rotate(-15deg);
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .arcade-bg, .btn, .trophy, .completion-screen > h1, 
+            .completion-screen > p:first-of-type {
+                display: none;
+            }
+            .certificate {
+                page-break-after: always;
+                margin: 0;
+                border: 10px solid #00ff88;
+                box-shadow: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .certificate {
+                padding: 30px 20px;
+                border-width: 8px;
+            }
+            .certificate h2 {
+                font-size: 2rem;
+            }
+            .recipient-name {
+                font-size: 1.8rem;
+            }
+            .certificate-details {
+                grid-template-columns: 1fr;
+            }
+            .signature-section {
+                flex-direction: column;
+                gap: 30px;
+            }
+            .certificate-seal {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="arcade-bg"></div>
+    
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen" class="screen active">
+            <div class="welcome-screen">
+                <h1>EXCEL FUNCTIONS ARCADE</h1>
+                <p class="subtitle">Master Excel Formulas Through Interactive Learning</p>
+                
+                <div class="input-group">
+                    <label for="instructorName">📋 Instructor's Full Name</label>
+                    <input type="text" id="instructorName" placeholder="Enter instructor's full name" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="studentName">👤 Your Full Name</label>
+                    <input type="text" id="studentName" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="yearSection">🎓 Year & Section</label>
+                    <input type="text" id="yearSection" placeholder="e.g., 3rd Year - BSIT 3A" required>
+                </div>
+
+                <button class="btn" onclick="startGame()">START LEARNING</button>
+            </div>
+        </div>
+
+        <!-- Excel Basics Tutorial Screen -->
+        <div id="excelBasicsScreen" class="screen">
+            <div style="max-width: 900px; margin: 0 auto;">
+                <h1 style="text-align: center; font-size: 3.5rem; color: var(--primary-color); margin-bottom: 20px;">
+                    📊 Welcome to Excel!
+                </h1>
+                <p style="text-align: center; font-family: 'Century Gothic', 'Roboto', sans-serif; font-size: 1.3rem; margin-bottom: 40px; color: var(--accent-color);">
+                    Let's learn the basics before we dive into formulas
+                </p>
+
+                <div class="tutorial-content">
+                    <h2>What is Microsoft Excel?</h2>
+                    <p style="font-family: 'Century Gothic', 'Roboto', sans-serif; font-size: 1.1rem; line-height: 1.8; margin: 20px 0;">
+                        Microsoft Excel is a spreadsheet program that helps you organize, calculate, and analyze data. 
+                        Think of it like a digital notebook with a grid of boxes where you can store information and perform calculations automatically.
+                    </p>
+
+                    <h3>Understanding the Excel Grid</h3>
+                    <div style="background: rgba(0, 212, 255, 0.1); padding: 20px; border-radius: 12px; margin: 20px 0; border: 2px solid var(--accent-color);">
+                        <table class="excel-table" style="max-width: 500px; margin: 0 auto;">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>A</th>
+                                    <th>B</th>
+                                    <th>C</th>
+                                    <th>D</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="row-header">1</td>
+                                    <td style="background: rgba(255, 170, 0, 0.2);">A1</td>
+                                    <td>B1</td>
+                                    <td>C1</td>
+                                    <td>D1</td>
+                                </tr>
+                                <tr>
+                                    <td class="row-header">2</td>
+                                    <td>A2</td>
+                                    <td style="background: rgba(0, 255, 136, 0.2);">B2</td>
+                                    <td>C2</td>
+                                    <td>D2</td>
+                                </tr>
+                                <tr>
+                                    <td class="row-header">3</td>
+                                    <td>A3</td>
+                                    <td>B3</td>
+                                    <td style="background: rgba(0, 212, 255, 0.2);">C3</td>
+                                    <td>D3</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p style="font-family: 'Century Gothic', 'Roboto', sans-serif; margin-top: 20px; text-align: center;">
+                            <strong style="color: var(--warning);">A1</strong> = Column A, Row 1 | 
+                            <strong style="color: var(--success);">B2</strong> = Column B, Row 2 | 
+                            <strong style="color: var(--accent-color);">C3</strong> = Column C, Row 3
+                        </p>
+                    </div>
+
+                    <h3>Key Concepts You Need to Know</h3>
+                    <div style="display: grid; gap: 20px; margin: 30px 0;">
+                        <div style="background: var(--card-bg); padding: 20px; border-radius: 10px; border-left: 4px solid var(--primary-color);">
+                            <h4 style="color: var(--primary-color); margin-bottom: 10px; font-size: 1.3rem;">📦 1. CELLS</h4>
+                            <p style="font-family: 'Century Gothic', 'Roboto', sans-serif; line-height: 1.6;">
+                                A <strong>cell</strong> is a single box in Excel where you can type data. Each cell has an <strong>address</strong> 
+                                made from its column letter and row number (like <code style="color: var(--primary-color);">B2</code> or <code style="color: var(--primary-color);">D5</code>).
+                            </p>
+                        </div>
+
+                        <div style="background: var(--card-bg); padding: 20px; border-radius: 10px; border-left: 4px solid var(--accent-color);">
+                            <h4 style="color: var(--accent-color); margin-bottom: 10px; font-size: 1.3rem;">📏 2. COLUMNS and ROWS</h4>
+                            <p style="font-family: 'Century Gothic', 'Roboto', sans-serif; line-height: 1.6;">
+                                <strong>Columns</strong> go up and down and are labeled with letters (A, B, C, D...). 
+                                <strong>Rows</strong> go left to right and are labeled with numbers (1, 2, 3, 4...).
+                            </p>
+                        </div>
+
+                        <div style="background: var(--card-bg); padding: 20px; border-radius: 10px; border-left: 4px solid var(--warning);">
+                            <h4 style="color: var(--warning); margin-bottom: 10px; font-size: 1.3rem;">📍 3. CELL RANGES</h4>
+                            <p style="font-family: 'Century Gothic', 'Roboto', sans-serif; line-height: 1.6;">
+                                A <strong>range</strong> is a group of cells. We write it as <code style="color: var(--warning);">StartCell:EndCell</code>. 
+                                For example: <code style="color: var(--warning);">B2:B5</code> means cells B2, B3, B4, and B5 (all cells from B2 to B5).
+                            </p>
+                        </div>
+
+                        <div style="background: var(--card-bg); padding: 20px; border-radius: 10px; border-left: 4px solid var(--success);">
+                            <h4 style="color: var(--success); margin-bottom: 10px; font-size: 1.3rem;">⚡ 4. FORMULAS</h4>
+                            <p style="font-family: 'Century Gothic', 'Roboto', sans-serif; line-height: 1.6;">
+                                A <strong>formula</strong> is a calculation instruction in Excel. All formulas start with an equals sign <code style="color: var(--success);">=</code>. 
+                                When you type a formula, Excel automatically calculates the result for you!
+                            </p>
+                            <div style="background: rgba(0, 0, 0, 0.3); padding: 15px; border-radius: 8px; margin-top: 10px;">
+                                <p style="font-family: 'Courier New', monospace; color: var(--success); margin: 5px 0;">
+                                    <strong>Example:</strong> =SUM(B2:B5)
+                                </p>
+                                <p style="font-family: 'Century Gothic', 'Roboto', sans-serif; font-size: 0.95rem; margin: 5px 0;">
+                                    This tells Excel: "Add up all the numbers from cell B2 to B5"
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3>Real-World Example: Grading Sheet</h3>
+                    <p style="font-family: 'Century Gothic', 'Roboto', sans-serif; margin: 15px 0; line-height: 1.6;">
+                        Imagine you're a teacher with student grades. Instead of using a calculator to add up each student's scores, 
+                        Excel does it automatically! Here's what that looks like:
+                    </p>
+                    
+                    <table class="excel-table" style="margin: 20px 0;">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>A</th>
+                                <th>B</th>
+                                <th>C</th>
+                                <th>D</th>
+                                <th>E</th>
+                            </tr>
+                            <tr>
+                                <th></th>
+                                <th>Student</th>
+                                <th>Quiz 1</th>
+                                <th>Quiz 2</th>
+                                <th>Quiz 3</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="row-header">2</td>
+                                <td>Alice</td>
+                                <td>85</td>
+                                <td>90</td>
+                                <td>88</td>
+                                <td class="result-cell">263</td>
+                            </tr>
+                            <tr>
+                                <td class="row-header">3</td>
+                                <td>Bob</td>
+                                <td>78</td>
+                                <td>82</td>
+                                <td>85</td>
+                                <td class="result-cell">245</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div style="background: rgba(0, 255, 136, 0.1); padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid var(--success);">
+                        <p style="font-family: 'Century Gothic', 'Roboto', sans-serif; line-height: 1.6; margin: 0;">
+                            <strong style="color: var(--success);">💡 The Magic:</strong> Instead of manually calculating 85+90+88, 
+                            you type <code style="color: var(--success); background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 3px;">=SUM(B2:D2)</code> 
+                            in cell E2, and Excel instantly shows <strong>263</strong>! If you change any quiz score, the total updates automatically!
+                        </p>
+                    </div>
+
+                    <h3>Why Learn Excel?</h3>
+                    <ul style="font-family: 'Century Gothic', 'Roboto', sans-serif; line-height: 2; margin: 20px 0 20px 30px; font-size: 1.05rem;">
+                        <li>📊 <strong>Organize data</strong> - Keep track of grades, sales, budgets, schedules</li>
+                        <li>⚡ <strong>Save time</strong> - Let Excel do calculations instead of using a calculator</li>
+                        <li>📈 <strong>Analyze information</strong> - Find patterns, averages, and totals instantly</li>
+                        <li>💼 <strong>Career skills</strong> - Almost every job uses Excel!</li>
+                    </ul>
+
+                    <div style="text-align: center; margin-top: 50px;">
+                        <button class="btn" onclick="startLearning()" style="font-size: 1.5rem; padding: 20px 50px;">
+                            🚀 I'M READY TO LEARN FORMULAS!
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Function Selection Screen -->
+        <div id="functionSelectScreen" class="screen">
+            <h1 style="text-align: center; font-size: 3rem; color: var(--primary-color); margin-bottom: 20px;">
+                Welcome, <span id="displayName"></span>!
+            </h1>
+            <p style="text-align: center; font-family: 'Century Gothic', 'Roboto', sans-serif; font-size: 1.2rem; margin-bottom: 30px;">
+                <span id="displaySection"></span>
+            </p>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%;">0%</div>
+            </div>
+
+            <div class="stats-panel">
+                <div class="stat-card">
+                    <div class="stat-value"><span id="completedCount">0</span>/6</div>
+                    <div class="stat-label">Functions Mastered</div>
+                </div>
+            </div>
+
+            <h2 style="text-align: center; font-size: 2.5rem; color: var(--accent-color); margin: 40px 0;">
+                Choose a Function to Learn
+            </h2>
+
+            <div class="function-grid">
+                <div class="function-card" id="card-sum" onclick="loadFunction('sum')">
+                    <h3>SUM</h3>
+                    <p>Add up numbers in a range of cells</p>
+                </div>
+                <div class="function-card" id="card-average" onclick="loadFunction('average')">
+                    <h3>AVERAGE</h3>
+                    <p>Calculate the mean of a set of numbers</p>
+                </div>
+                <div class="function-card" id="card-if" onclick="loadFunction('if')">
+                    <h3>IF</h3>
+                    <p>Make logical decisions based on conditions</p>
+                </div>
+                <div class="function-card" id="card-countif" onclick="loadFunction('countif')">
+                    <h3>COUNTIF</h3>
+                    <p>Count cells that meet a specific criteria</p>
+                </div>
+                <div class="function-card" id="card-vlookup" onclick="loadFunction('vlookup')">
+                    <h3>VLOOKUP</h3>
+                    <p>Search for data in a table vertically</p>
+                </div>
+                <div class="function-card" id="card-concatenate" onclick="loadFunction('concatenate')">
+                    <h3>CONCATENATE</h3>
+                    <p>Combine text from multiple cells</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tutorial Screen -->
+        <div id="tutorialScreen" class="screen">
+            <!-- Content will be dynamically loaded here -->
+        </div>
+
+        <!-- Completion Screen -->
+        <div id="completionScreen" class="screen">
+            <div class="completion-screen">
+                <div class="trophy">🏆</div>
+                <h1 style="font-size: 4rem; color: var(--primary-color); margin: 20px 0;">
+                    CONGRATULATIONS!
+                </h1>
+                <p style="font-family: 'Century Gothic', 'Roboto', sans-serif; font-size: 1.5rem; margin-bottom: 40px;">
+                    You've completed all Excel functions!
+                </p>
+
+                <!-- CERTIFICATE -->
+                <div class="certificate" id="certificate">
+                    <div class="certificate-header">
+                        <div class="certificate-logo">📊</div>
+                        <h2>CERTIFICATE OF COMPLETION</h2>
+                        <p class="certificate-subtitle">This is to certify that</p>
+                    </div>
+
+                    <span class="recipient-name" id="certName"></span>
+
+                    <div class="certificate-title">Basic Data Encoder</div>
+
+                    <div class="certificate-body">
+                        <p>has successfully completed the Excel Functions Training Program,</p>
+                        <p>demonstrating proficiency in essential spreadsheet formulas and functions</p>
+                        <p>including SUM, AVERAGE, IF, COUNTIF, VLOOKUP, and CONCATENATE.</p>
+                    </div>
+
+                    <div class="certificate-details">
+                        <div class="detail-item">
+                            <div class="detail-label">Student Information</div>
+                            <div class="detail-value" id="certSection"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Date of Completion</div>
+                            <div class="detail-value" id="completionDate"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Total Exercises Completed</div>
+                            <div class="detail-value" id="totalExercises"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Time Spent</div>
+                            <div class="detail-value" id="timeSpent"></div>
+                        </div>
+                    </div>
+
+                    <div class="signature-section">
+                        <div class="signature-block">
+                            <div class="signature-line"></div>
+                            <div class="signature-label">Student Signature</div>
+                        </div>
+                        <div class="signature-block">
+                            <div class="signature-line" id="instructorSignatureLine"></div>
+                            <div class="signature-label">Instructor</div>
+                            <div class="signature-name" id="certInstructor"></div>
+                        </div>
+                    </div>
+
+                    <div class="certificate-seal">
+                        EXCEL<br>MASTERY<br>2024
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <button class="btn" onclick="window.print()">🖨️ PRINT CERTIFICATE</button>
+                    <button class="btn btn-secondary" onclick="location.reload()">🔄 START NEW SESSION</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const gameState = {
+            instructorName: '',
+            studentName: '',
+            yearSection: '',
+            completedFunctions: [],
+            currentFunction: null,
+            exercisesCompleted: 0,
+            startTime: null
+        };
+
+        // Sample data for spreadsheet simulation
+        const spreadsheetData = {
+            sum: {
+                columns: ['Student', 'Quiz 1', 'Quiz 2', 'Quiz 3', 'Total'],
+                data: [
+                    ['Alice', 85, 90, 88, ''],
+                    ['Bob', 78, 82, 85, ''],
+                    ['Charlie', 92, 88, 91, '']
+                ],
+                resultColumn: 4,
+                formula: '=SUM(B2:D2)'
+            },
+            average: {
+                columns: ['Student', 'Score 1', 'Score 2', 'Score 3', 'Average'],
+                data: [
+                    ['Alice', 85, 90, 88, ''],
+                    ['Bob', 78, 82, 85, ''],
+                    ['Charlie', 92, 88, 91, '']
+                ],
+                resultColumn: 4,
+                formula: '=AVERAGE(B2:D2)'
+            },
+            if: {
+                columns: ['Student', 'Grade', 'Status'],
+                data: [
+                    ['Alice', 85, ''],
+                    ['Bob', 58, ''],
+                    ['Charlie', 92, '']
+                ],
+                resultColumn: 2,
+                formula: '=IF(B2>=75,"PASSED","FAILED")'
+            },
+            countif: {
+                columns: ['Student', 'Status', '', 'Passed Count'],
+                data: [
+                    ['Alice', 'PASSED', '', ''],
+                    ['Bob', 'FAILED', '', ''],
+                    ['Charlie', 'PASSED', '', ''],
+                    ['Diana', 'PASSED', '', '']
+                ],
+                resultColumn: 3,
+                formula: '=COUNTIF(B2:B5,"PASSED")',
+                singleResult: true
+            },
+            vlookup: {
+                columns: ['ID', 'Name', '', 'Search ID', 'Found Name'],
+                data: [
+                    ['101', 'Alice', '', '103', ''],
+                    ['102', 'Bob', '', '', ''],
+                    ['103', 'Charlie', '', '', '']
+                ],
+                resultColumn: 4,
+                formula: '=VLOOKUP(D2,A2:B4,2,FALSE)',
+                singleResult: true
+            },
+            concatenate: {
+                columns: ['First Name', 'Last Name', 'Full Name'],
+                data: [
+                    ['Alice', 'Johnson', ''],
+                    ['Bob', 'Smith', ''],
+                    ['Charlie', 'Brown', '']
+                ],
+                resultColumn: 2,
+                formula: '=CONCATENATE(A2," ",B2)'
+            }
+        };
+
+        const functionContent = {
+            sum: {
+                title: "SUM Function",
+                description: "The SUM function adds all numbers in a range of cells. It's one of the most commonly used functions in Excel for totaling grades, scores, or any numerical data.",
+                syntax: "=SUM(number1, [number2], ...)\n=SUM(range)",
+                formulaBreakdown: {
+                    formula: "=SUM(B2:D2)",
+                    parts: [
+                        { part: "=", explanation: "The equals sign tells Excel this is a formula, not just text" },
+                        { part: "SUM", explanation: "The function name - this tells Excel to ADD numbers together" },
+                        { part: "(", explanation: "Opening parenthesis - starts the list of what to add" },
+                        { part: "B2:D2", explanation: "The range - means 'all cells from B2 to D2' (B2, C2, D2)" },
+                        { part: ")", explanation: "Closing parenthesis - ends the formula" }
+                    ]
+                },
+                scenario: "In a grading sheet, you want to calculate the total score for each student across multiple quizzes or assignments.",
+                examples: [
+                    { formula: "=SUM(B2:E2)", description: "Adds all values from B2 to E2" },
+                    { formula: "=SUM(B2,D2,F2)", description: "Adds specific cells B2, D2, and F2" },
+                    { formula: "=SUM(B:B)", description: "Adds all values in column B" }
+                ],
+                exercises: [
+                    { 
+                        question: "Calculate the total of Quiz 1, Quiz 2, and Quiz 3 scores (cells B2 to D2) for the first student.",
+                        answer: "=SUM(B2:D2)",
+                        hint: "Use =SUM() with the range B2:D2. Remember: range means from B2 TO D2"
+                    },
+                    { 
+                        question: "Find the sum of all Quiz 1 scores for all students (B2 to B4).",
+                        answer: "=SUM(B2:B4)",
+                        hint: "This time you're adding DOWN a column, not across. B2 to B4 includes B2, B3, and B4"
+                    },
+                    { 
+                        question: "Add up ALL scores for the first student including Quiz 1, Quiz 2, Quiz 3, and a bonus point in E2.",
+                        answer: "=SUM(B2:E2)",
+                        hint: "Extend your range to include column E: =SUM(B2:E2)"
+                    }
+                ]
+            },
+            average: {
+                title: "AVERAGE Function",
+                description: "The AVERAGE function calculates the arithmetic mean of a group of numbers. It's perfect for finding average grades or performance metrics.",
+                syntax: "=AVERAGE(number1, [number2], ...)\n=AVERAGE(range)",
+                formulaBreakdown: {
+                    formula: "=AVERAGE(B2:D2)",
+                    parts: [
+                        { part: "=", explanation: "Starts the formula" },
+                        { part: "AVERAGE", explanation: "Function name - tells Excel to calculate the average (mean)" },
+                        { part: "(", explanation: "Opens the arguments" },
+                        { part: "B2:D2", explanation: "Range of cells to average - Excel adds them up and divides by how many numbers there are" },
+                        { part: ")", explanation: "Closes the formula" }
+                    ],
+                    example: "If B2=85, C2=90, D2=88, then AVERAGE calculates: (85+90+88) ÷ 3 = 87.67"
+                },
+                scenario: "Calculate the average score for each student across multiple tests to determine their overall performance.",
+                examples: [
+                    { formula: "=AVERAGE(B2:E2)", description: "Finds the average of values from B2 to E2" },
+                    { formula: "=AVERAGE(B2,D2,F2)", description: "Averages specific cells" },
+                    { formula: "=AVERAGE(B:B)", description: "Averages all values in column B" }
+                ],
+                exercises: [
+                    { 
+                        question: "Calculate the average score for the first student across all three quizzes (B2 to D2).",
+                        answer: "=AVERAGE(B2:D2)",
+                        hint: "Use =AVERAGE() with range B2:D2. Excel will add the three numbers and divide by 3"
+                    },
+                    { 
+                        question: "Find the average of all students' Quiz 1 scores (B2 to B4).",
+                        answer: "=AVERAGE(B2:B4)",
+                        hint: "Average going DOWN the column: =AVERAGE(B2:B4)"
+                    },
+                    { 
+                        question: "What is the average of Quiz 2 scores for all students (C2 to C4)?",
+                        answer: "=AVERAGE(C2:C4)",
+                        hint: "Look at column C this time, from row 2 to row 4"
+                    }
+                ]
+            },
+            if: {
+                title: "IF Function",
+                description: "The IF function performs a logical test and returns one value if TRUE and another if FALSE. Essential for grading systems and decision-making.",
+                syntax: "=IF(logical_test, value_if_true, value_if_false)",
+                formulaBreakdown: {
+                    formula: '=IF(B2>=75,"PASSED","FAILED")',
+                    parts: [
+                        { part: "=", explanation: "Starts the formula" },
+                        { part: "IF", explanation: "Function name - makes a decision based on a condition" },
+                        { part: "(", explanation: "Opens the arguments" },
+                        { part: "B2>=75", explanation: "The TEST - checks if the grade in B2 is greater than or equal to 75" },
+                        { part: ",", explanation: "Comma separates the test from what to do if TRUE" },
+                        { part: '"PASSED"', explanation: "If the test is TRUE (grade IS 75 or more), show this text" },
+                        { part: ",", explanation: "Comma separates the TRUE value from the FALSE value" },
+                        { part: '"FAILED"', explanation: "If the test is FALSE (grade is LESS than 75), show this text instead" },
+                        { part: ")", explanation: "Closes the formula" }
+                    ],
+                    example: "If B2=85: The test 85>=75 is TRUE, so Excel shows 'PASSED'"
+                },
+                scenario: "Determine whether a student passed or failed based on their grade. If the grade is 75 or above, show 'PASSED', otherwise show 'FAILED'.",
+                examples: [
+                    { formula: "=IF(B2>=75,\"PASSED\",\"FAILED\")", description: "Checks if grade is 75 or above" },
+                    { formula: "=IF(B2>=90,\"Excellent\",\"Good\")", description: "Checks if grade is 90 or above" },
+                    { formula: "=IF(B2=\"\",\"No Grade\",B2)", description: "Checks if cell is empty" }
+                ],
+                exercises: [
+                    { 
+                        question: "Create a formula that displays 'PASSED' if the grade in B2 is 75 or above, otherwise 'FAILED'.",
+                        answer: "=IF(B2>=75,\"PASSED\",\"FAILED\")",
+                        hint: "Structure: =IF(test, what_if_true, what_if_false). Use >= for 'greater than or equal to'. Put text in quotes!"
+                    },
+                    { 
+                        question: "Write a formula that shows 'HIGH' if the score in B2 is greater than 85, otherwise 'REGULAR'.",
+                        answer: "=IF(B2>85,\"HIGH\",\"REGULAR\")",
+                        hint: "Similar to above, but use > (greater than) instead of >= and change the text to HIGH and REGULAR"
+                    },
+                    { 
+                        question: "Create a formula that shows 'EXCELLENT' if B2 is 90 or above, otherwise 'NEEDS IMPROVEMENT'.",
+                        answer: "=IF(B2>=90,\"EXCELLENT\",\"NEEDS IMPROVEMENT\")",
+                        hint: "=IF(B2>=90,\"EXCELLENT\",\"NEEDS IMPROVEMENT\") - remember the quotes around text!"
+                    }
+                ]
+            },
+            countif: {
+                title: "COUNTIF Function",
+                description: "The COUNTIF function counts the number of cells that meet a specific criterion. Perfect for counting students who passed, failed, or achieved certain grades.",
+                syntax: "=COUNTIF(range, criteria)",
+                formulaBreakdown: {
+                    formula: '=COUNTIF(B2:B5,"PASSED")',
+                    parts: [
+                        { part: "=", explanation: "Starts the formula" },
+                        { part: "COUNTIF", explanation: "Function name - counts cells that meet a condition" },
+                        { part: "(", explanation: "Opens the arguments" },
+                        { part: "B2:B5", explanation: "The range to search - checks cells B2, B3, B4, and B5" },
+                        { part: ",", explanation: "Comma separates the range from the criteria" },
+                        { part: '"PASSED"', explanation: "The criteria - only count cells that contain exactly 'PASSED'" },
+                        { part: ")", explanation: "Closes the formula" }
+                    ],
+                    example: "If B2='PASSED', B3='FAILED', B4='PASSED', B5='PASSED', the result is 3"
+                },
+                scenario: "Count how many students passed the exam by counting cells that contain 'PASSED' in the status column.",
+                examples: [
+                    { formula: "=COUNTIF(B2:B10,\"PASSED\")", description: "Counts cells containing 'PASSED'" },
+                    { formula: "=COUNTIF(B2:B10,\">75\")", description: "Counts cells with values greater than 75" },
+                    { formula: "=COUNTIF(B2:B10,B1)", description: "Counts cells matching the value in B1" }
+                ],
+                exercises: [
+                    { 
+                        question: "Count how many students have 'PASSED' status in cells B2 to B5.",
+                        answer: "=COUNTIF(B2:B5,\"PASSED\")",
+                        hint: "=COUNTIF(range, criteria). Range is B2:B5, criteria is \"PASSED\" in quotes"
+                    },
+                    { 
+                        question: "Count how many scores are greater than 80 in the range B2:B10.",
+                        answer: "=COUNTIF(B2:B10,\">80\")",
+                        hint: "For comparisons like 'greater than', put the comparison in quotes: \">80\""
+                    },
+                    { 
+                        question: "Count how many cells contain 'FAILED' in the range B2:B5.",
+                        answer: "=COUNTIF(B2:B5,\"FAILED\")",
+                        hint: "Same structure as the PASSED example, but change the criteria to \"FAILED\""
+                    }
+                ]
+            },
+            vlookup: {
+                title: "VLOOKUP Function",
+                description: "VLOOKUP searches for a value in the first column of a table and returns a value in the same row from another column. Great for looking up student information.",
+                syntax: "=VLOOKUP(lookup_value, table_array, col_index_num, [range_lookup])",
+                formulaBreakdown: {
+                    formula: "=VLOOKUP(103,A2:B4,2,FALSE)",
+                    parts: [
+                        { part: "=", explanation: "Starts the formula" },
+                        { part: "VLOOKUP", explanation: "Function name - Vertical Lookup, searches down the first column" },
+                        { part: "(", explanation: "Opens the arguments" },
+                        { part: "103", explanation: "WHAT to search for - in this case, student ID 103" },
+                        { part: ",", explanation: "Separates arguments" },
+                        { part: "A2:B4", explanation: "WHERE to search - the table from A2 to B4 (includes both ID and Name columns)" },
+                        { part: ",", explanation: "Separates arguments" },
+                        { part: "2", explanation: "WHICH column to return - column 2 means return the value from the 2nd column of the table (Names)" },
+                        { part: ",", explanation: "Separates arguments" },
+                        { part: "FALSE", explanation: "Exact match - must find EXACTLY 103, not close to it" },
+                        { part: ")", explanation: "Closes the formula" }
+                    ],
+                    example: "Finds ID 103 in column A, then returns the corresponding name from column B"
+                },
+                scenario: "Search for a student's name by their ID number in a student database table.",
+                examples: [
+                    { formula: "=VLOOKUP(101,A2:C10,2,FALSE)", description: "Looks up ID 101 and returns name (column 2)" },
+                    { formula: "=VLOOKUP(D2,A2:C10,3,FALSE)", description: "Looks up value in D2, returns column 3" },
+                    { formula: "=VLOOKUP(\"Alice\",A2:C10,2,FALSE)", description: "Searches for 'Alice' exactly" }
+                ],
+                exercises: [
+                    { 
+                        question: "Look up the name for student ID 103 from the table A2:B4, returning the value from the 2nd column.",
+                        answer: "=VLOOKUP(103,A2:B4,2,FALSE)",
+                        hint: "=VLOOKUP(what_to_find, table_range, which_column, FALSE). You're finding 103, table is A2:B4, want column 2"
+                    },
+                    { 
+                        question: "Create a VLOOKUP formula that searches for the ID in cell D2 in the table A2:B4 and returns the name.",
+                        answer: "=VLOOKUP(D2,A2:B4,2,FALSE)",
+                        hint: "Instead of typing 103, use D2 as your lookup value. Everything else stays the same!"
+                    },
+                    { 
+                        question: "Find the name for student ID 101 using the table A2:B4.",
+                        answer: "=VLOOKUP(101,A2:B4,2,FALSE)",
+                        hint: "Same structure as the first exercise, but change 103 to 101"
+                    }
+                ]
+            },
+            concatenate: {
+                title: "CONCATENATE Function",
+                description: "CONCATENATE combines text from multiple cells into one cell. Useful for creating full names, addresses, or combining data fields.",
+                syntax: "=CONCATENATE(text1, [text2], ...)",
+                formulaBreakdown: {
+                    formula: '=CONCATENATE(A2," ",B2)',
+                    parts: [
+                        { part: "=", explanation: "Starts the formula" },
+                        { part: "CONCATENATE", explanation: "Function name - joins text together" },
+                        { part: "(", explanation: "Opens the arguments" },
+                        { part: "A2", explanation: "First piece of text - the first name from cell A2" },
+                        { part: ",", explanation: "Separates each piece of text" },
+                        { part: '" "', explanation: "A space in quotes - adds a space between the first and last name" },
+                        { part: ",", explanation: "Separates each piece of text" },
+                        { part: "B2", explanation: "Second piece of text - the last name from cell B2" },
+                        { part: ")", explanation: "Closes the formula" }
+                    ],
+                    example: "If A2='Alice' and B2='Johnson', result is 'Alice Johnson'"
+                },
+                scenario: "Combine students' first and last names to create their full names in a single column.",
+                examples: [
+                    { formula: "=CONCATENATE(A2,\" \",B2)", description: "Combines first and last name with a space" },
+                    { formula: "=CONCATENATE(A2,\", \",B2)", description: "Combines with a comma and space" },
+                    { formula: "=CONCATENATE(\"Student: \",A2)", description: "Adds text before the name" }
+                ],
+                exercises: [
+                    { 
+                        question: "Combine the first name (A2) and last name (B2) with a space between them.",
+                        answer: "=CONCATENATE(A2,\" \",B2)",
+                        hint: "=CONCATENATE(first_part, middle_part, last_part). Don't forget the space: \" \" in quotes!"
+                    },
+                    { 
+                        question: "Create a formula that combines 'Student: ' with the first name in A2.",
+                        answer: "=CONCATENATE(\"Student: \",A2)",
+                        hint: "Put your text in quotes, then comma, then the cell. Like: \"Student: \",A2"
+                    },
+                    { 
+                        question: "Join the first name (A2) and last name (B2) with a comma and space between them (Last, First format).",
+                        answer: "=CONCATENATE(B2,\", \",A2)",
+                        hint: "For Last, First format: start with B2 (last name), add \", \" (comma and space), then A2 (first name)"
+                    }
+                ]
+            }
+        };
+
+        function startGame() {
+            const instructor = document.getElementById('instructorName').value.trim();
+            const name = document.getElementById('studentName').value.trim();
+            const section = document.getElementById('yearSection').value.trim();
+
+            if (!instructor || !name || !section) {
+                alert('Please fill in all fields before starting!');
+                return;
+            }
+
+            gameState.instructorName = instructor;
+            gameState.studentName = name;
+            gameState.yearSection = section;
+            gameState.startTime = new Date();
+
+            document.getElementById('displayName').textContent = name;
+            document.getElementById('displaySection').textContent = section;
+
+            // Show Excel basics tutorial first
+            showScreen('excelBasicsScreen');
+        }
+
+        function startLearning() {
+            showScreen('functionSelectScreen');
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function updateProgress() {
+            const completed = gameState.completedFunctions.length;
+            const percentage = (completed / 6) * 100;
+            
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressFill').textContent = Math.round(percentage) + '%';
+            document.getElementById('completedCount').textContent = completed;
+
+            // Update cards
+            gameState.completedFunctions.forEach(func => {
+                document.getElementById('card-' + func).classList.add('completed');
+            });
+
+            // Check if all completed
+            if (completed === 6) {
+                setTimeout(() => showCompletionScreen(), 500);
+            }
+        }
+
+        function createSpreadsheetSimulator(funcName) {
+            const data = spreadsheetData[funcName];
+            if (!data) return '';
+
+            let tableHTML = '<table class="excel-table"><thead><tr><th></th>';
+            
+            // Column headers
+            data.columns.forEach((col, idx) => {
+                tableHTML += `<th>${String.fromCharCode(65 + idx)}</th>`;
+            });
+            tableHTML += '</tr><tr><th></th>';
+            data.columns.forEach(col => {
+                tableHTML += `<th>${col}</th>`;
+            });
+            tableHTML += '</tr></thead><tbody>';
+
+            // Data rows
+            data.data.forEach((row, rowIdx) => {
+                tableHTML += `<tr><td class="row-header">${rowIdx + 2}</td>`;
+                row.forEach((cell, colIdx) => {
+                    const isResult = colIdx === data.resultColumn;
+                    const cellId = `cell-${rowIdx}-${colIdx}`;
+                    tableHTML += `<td class="${isResult ? 'result-cell' : ''}" id="${cellId}">${cell}</td>`;
+                });
+                tableHTML += '</tr>';
+            });
+
+            tableHTML += '</tbody></table>';
+
+            return `
+                <div class="spreadsheet-simulator">
+                    <h3>🔴 LIVE SPREADSHEET SIMULATION</h3>
+                    <p style="font-family: 'Century Gothic', 'Roboto', sans-serif; text-align: center; margin-bottom: 20px; color: var(--accent-color); font-weight: bold;">
+                        See your formula in action! Type your formula below and watch it calculate in real-time.
+                    </p>
+                    <div style="background: rgba(0, 212, 255, 0.1); padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid var(--accent-color);">
+                        <p style="font-family: 'Century Gothic', 'Roboto', sans-serif; margin: 0; color: var(--text-light);">
+                            💡 <strong>Tip:</strong> The highlighted column will show your formula results. 
+                            Try the example formula: <code style="color: var(--primary-color); background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 3px;">${data.formula}</code>
+                        </p>
+                    </div>
+                    ${tableHTML}
+                    <div class="formula-test-area">
+                        <label style="display: block; margin-bottom: 10px; color: var(--accent-color); font-weight: bold;">
+                            📝 Test Your Formula Here:
+                        </label>
+                        <input type="text" id="liveFormulaInput" placeholder="${data.formula}" 
+                               oninput="updateLiveResults('${funcName}')"
+                               style="font-family: 'Courier New', monospace;">
+                        <div class="live-result" id="liveResult">
+                            Enter a formula to see results...
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateLiveResults(funcName) {
+            const input = document.getElementById('liveFormulaInput').value.trim();
+            const resultDiv = document.getElementById('liveResult');
+            const data = spreadsheetData[funcName];
+
+            if (!input) {
+                resultDiv.className = 'live-result';
+                resultDiv.textContent = 'Enter a formula to see results...';
+                // Clear all result cells
+                data.data.forEach((row, idx) => {
+                    document.getElementById(`cell-${idx}-${data.resultColumn}`).textContent = '';
+                });
+                return;
+            }
+
+            if (!input.startsWith('=')) {
+                resultDiv.className = 'live-result error';
+                resultDiv.textContent = '⚠ Formula must start with = (e.g., =SUM(B2:D2))';
+                return;
+            }
+
+            try {
+                let results = [];
+                
+                if (data.singleResult) {
+                    // Calculate single result (like COUNTIF, VLOOKUP)
+                    const result = evaluateFormula(input, data, 0);
+                    const cellId = `cell-0-${data.resultColumn}`;
+                    const cell = document.getElementById(cellId);
+                    if (cell) {
+                        cell.textContent = result;
+                    }
+                    results.push(`Result: ${result}`);
+                } else {
+                    // Calculate for each row (like SUM, AVERAGE, IF, CONCATENATE)
+                    data.data.forEach((row, idx) => {
+                        try {
+                            const result = evaluateFormula(input, data, idx);
+                            const cellId = `cell-${idx}-${data.resultColumn}`;
+                            const cell = document.getElementById(cellId);
+                            if (cell) {
+                                cell.textContent = result;
+                            }
+                            results.push(`Row ${idx + 2}: ${result}`);
+                        } catch (err) {
+                            console.error('Error calculating row', idx, err);
+                        }
+                    });
+                }
+
+                resultDiv.className = 'live-result success';
+                resultDiv.innerHTML = '<strong>✓ Formula Applied Successfully!</strong><br>' + results.join('<br>');
+            } catch (error) {
+                resultDiv.className = 'live-result error';
+                resultDiv.innerHTML = `<strong>✗ Error:</strong> ${error.message}<br><small>Check your formula syntax and try again.</small>`;
+                
+                // Clear result cells on error
+                data.data.forEach((row, idx) => {
+                    const cellId = `cell-${idx}-${data.resultColumn}`;
+                    const cell = document.getElementById(cellId);
+                    if (cell) {
+                        cell.textContent = '';
+                    }
+                });
+            }
+        }
+
+        function evaluateFormula(formula, data, rowIndex) {
+            const upperFormula = formula.toUpperCase().trim();
+            
+            // Extract function name and arguments
+            const funcMatch = upperFormula.match(/^=(\w+)\((.*)\)$/);
+            if (!funcMatch) throw new Error('Invalid formula format - must be like =SUM(B2:D2)');
+            
+            const funcName = funcMatch[1];
+            const args = funcMatch[2];
+
+            switch(funcName) {
+                case 'SUM':
+                    return calculateSum(args, data, rowIndex);
+                case 'AVERAGE':
+                    return calculateAverage(args, data, rowIndex);
+                case 'IF':
+                    return calculateIf(args, data, rowIndex);
+                case 'COUNTIF':
+                    return calculateCountIf(args, data);
+                case 'VLOOKUP':
+                    return calculateVlookup(args, data, rowIndex);
+                case 'CONCATENATE':
+                    return calculateConcatenate(args, data, rowIndex);
+                default:
+                    throw new Error('Function not supported: ' + funcName);
+            }
+        }
+
+        function getCellValue(cellRef, data, rowIndex) {
+            const match = cellRef.match(/([A-Z])(\d+)/);
+            if (!match) return cellRef;
+            
+            const col = match[1].charCodeAt(0) - 65;
+            const row = parseInt(match[2]) - 2;
+            
+            if (!data.data[row]) return 0;
+            return data.data[row][col] !== undefined ? data.data[row][col] : 0;
+        }
+
+        function calculateSum(args, data, rowIndex) {
+            // Handle range like B2:D2
+            const rangeMatch = args.match(/([A-Z])(\d+):([A-Z])(\d+)/);
+            if (!rangeMatch) {
+                throw new Error('Invalid SUM range format');
+            }
+            
+            let sum = 0;
+            const row = data.data[rowIndex];
+            
+            // Extract start and end columns (B = 1, D = 3)
+            const startCol = rangeMatch[1].charCodeAt(0) - 65; // B = 1
+            const endCol = rangeMatch[3].charCodeAt(0) - 65;   // D = 3
+            
+            // Sum from startCol to endCol
+            for (let i = startCol; i <= endCol; i++) {
+                const value = row[i];
+                if (value !== '' && !isNaN(value)) {
+                    sum += Number(value);
+                }
+            }
+            return sum;
+        }
+
+        function calculateAverage(args, data, rowIndex) {
+            const rangeMatch = args.match(/([A-Z])(\d+):([A-Z])(\d+)/);
+            if (!rangeMatch) {
+                throw new Error('Invalid AVERAGE range format');
+            }
+            
+            let sum = 0;
+            let count = 0;
+            const row = data.data[rowIndex];
+            
+            const startCol = rangeMatch[1].charCodeAt(0) - 65;
+            const endCol = rangeMatch[3].charCodeAt(0) - 65;
+            
+            for (let i = startCol; i <= endCol; i++) {
+                const value = row[i];
+                if (value !== '' && !isNaN(value)) {
+                    sum += Number(value);
+                    count++;
+                }
+            }
+            return count > 0 ? (sum / count).toFixed(2) : 0;
+        }
+
+        function calculateIf(args, data, rowIndex) {
+            // Parse IF arguments: condition, true_value, false_value
+            const parts = args.split(',');
+            if (parts.length !== 3) return 'ERROR';
+            
+            const condition = parts[0].trim();
+            const trueVal = parts[1].trim().replace(/"/g, '');
+            const falseVal = parts[2].trim().replace(/"/g, '');
+            
+            // Evaluate condition (e.g., B2>=75)
+            const match = condition.match(/([A-Z]\d+)(>=|<=|>|<|=)(\d+)/);
+            if (!match) return 'ERROR';
+            
+            const cellValue = getCellValue(match[1], data, rowIndex);
+            const operator = match[2];
+            const threshold = parseInt(match[3]);
+            
+            let result = false;
+            switch(operator) {
+                case '>=': result = cellValue >= threshold; break;
+                case '<=': result = cellValue <= threshold; break;
+                case '>': result = cellValue > threshold; break;
+                case '<': result = cellValue < threshold; break;
+                case '=': result = cellValue == threshold; break;
+            }
+            
+            return result ? trueVal : falseVal;
+        }
+
+        function calculateCountIf(args, data) {
+            // Parse COUNTIF arguments: range, criteria
+            // Example: B2:B5,"PASSED"
+            const parts = args.split(',').map(p => p.trim());
+            if (parts.length !== 2) {
+                throw new Error('COUNTIF requires 2 arguments: range and criteria');
+            }
+            
+            const range = parts[0];
+            const criteria = parts[1].replace(/"/g, ''); // Remove quotes
+            
+            // Parse range like B2:B5
+            const rangeMatch = range.match(/([A-Z])(\d+):([A-Z])(\d+)/);
+            if (!rangeMatch) {
+                throw new Error('Invalid range format for COUNTIF');
+            }
+            
+            const col = rangeMatch[1].charCodeAt(0) - 65;
+            const startRow = parseInt(rangeMatch[2]) - 2; // Excel row 2 = array index 0
+            const endRow = parseInt(rangeMatch[4]) - 2;
+            
+            let count = 0;
+            for (let i = startRow; i <= endRow && i < data.data.length; i++) {
+                const cellValue = data.data[i][col];
+                
+                // Handle numeric comparisons like ">80"
+                if (criteria.startsWith('>') || criteria.startsWith('<') || criteria.startsWith('>=') || criteria.startsWith('<=')) {
+                    const operator = criteria.match(/^(>=?|<=?)/)[0];
+                    const threshold = parseFloat(criteria.replace(operator, ''));
+                    const numValue = parseFloat(cellValue);
+                    
+                    if (!isNaN(numValue)) {
+                        switch(operator) {
+                            case '>': if (numValue > threshold) count++; break;
+                            case '>=': if (numValue >= threshold) count++; break;
+                            case '<': if (numValue < threshold) count++; break;
+                            case '<=': if (numValue <= threshold) count++; break;
+                        }
+                    }
+                } else {
+                    // Exact match
+                    if (cellValue == criteria) {
+                        count++;
+                    }
+                }
+            }
+            return count;
+        }
+
+        function calculateVlookup(args, data, rowIndex) {
+            // Parse: lookup_value, table_array, col_index, range_lookup
+            const parts = args.split(',').map(p => p.trim());
+            if (parts.length < 3) {
+                throw new Error('VLOOKUP requires at least 3 arguments');
+            }
+            
+            // Get lookup value - could be a number or cell reference
+            let lookupValue = parts[0];
+            if (lookupValue.match(/[A-Z]\d+/)) {
+                // It's a cell reference like D2
+                lookupValue = getCellValue(lookupValue, data, rowIndex);
+            } else {
+                lookupValue = lookupValue.replace(/"/g, '');
+            }
+            
+            const colIndex = parseInt(parts[2]) - 1;
+            
+            // Search in data for the lookup value
+            for (let i = 0; i < data.data.length; i++) {
+                const row = data.data[i];
+                if (row[0] == lookupValue) {
+                    return row[colIndex] !== undefined ? row[colIndex] : '#N/A';
+                }
+            }
+            return '#N/A';
+        }
+
+        function calculateConcatenate(args, data, rowIndex) {
+            const parts = args.split(',');
+            let result = '';
+            
+            parts.forEach(part => {
+                part = part.trim();
+                if (part.startsWith('"') && part.endsWith('"')) {
+                    // It's a string literal
+                    result += part.replace(/"/g, '');
+                } else {
+                    // It's a cell reference
+                    result += getCellValue(part, data, rowIndex);
+                }
+            });
+            
+            return result;
+        }
+
+        function loadFunction(funcName) {
+            gameState.currentFunction = funcName;
+            const content = functionContent[funcName];
+            
+            let exercisesHTML = '';
+            content.exercises.forEach((ex, index) => {
+                exercisesHTML += `
+                    <div class="exercise-question">
+                        <p style="font-family: 'Century Gothic', 'Roboto', sans-serif; margin-bottom: 15px;">
+                            <strong>Exercise ${index + 1}:</strong> ${ex.question}
+                        </p>
+                        <input type="text" class="answer-input" id="answer-${funcName}-${index}" 
+                               placeholder="Type your formula here (e.g., =SUM(A1:A10))">
+                        <br>
+                        <button class="btn hint-btn" onclick="showHint('${funcName}', ${index})">Show Hint</button>
+                        <button class="btn" onclick="checkAnswer('${funcName}', ${index})">Submit Answer</button>
+                        <div class="hint-box" id="hint-${funcName}-${index}">
+                            <strong>Hint:</strong> ${ex.hint}
+                        </div>
+                        <div class="feedback" id="feedback-${funcName}-${index}"></div>
+                    </div>
+                `;
+            });
+
+            const tutorialHTML = `
+                <div class="tutorial-content">
+                    <h2>${content.title}</h2>
+                    
+                    <p style="font-family: 'Century Gothic', 'Roboto', sans-serif; font-size: 1.1rem; line-height: 1.6; margin: 20px 0;">
+                        ${content.description}
+                    </p>
+
+                    <h3>Syntax</h3>
+                    <div class="code-block">${content.syntax.replace(/\n/g, '<br>')}</div>
+
+                    ${content.formulaBreakdown ? `
+                        <h3>📖 Understanding the Formula: Breaking It Down</h3>
+                        <div style="background: rgba(0, 212, 255, 0.1); padding: 25px; border-radius: 12px; margin: 25px 0; border: 2px solid var(--accent-color);">
+                            <div style="text-align: center; margin-bottom: 25px;">
+                                <div class="code-block" style="font-size: 1.3rem; display: inline-block;">
+                                    ${content.formulaBreakdown.formula}
+                                </div>
+                            </div>
+                            
+                            <div style="background: var(--card-bg); padding: 20px; border-radius: 10px;">
+                                <h4 style="color: var(--accent-color); margin-bottom: 15px; font-size: 1.2rem;">Let's break this formula into pieces:</h4>
+                                ${content.formulaBreakdown.parts.map((item, idx) => `
+                                    <div style="margin: 12px 0; padding: 12px; background: rgba(0, 0, 0, 0.3); border-radius: 6px; border-left: 3px solid ${idx % 2 === 0 ? 'var(--primary-color)' : 'var(--warning)'};">
+                                        <span style="font-family: 'Courier New', monospace; color: ${idx % 2 === 0 ? 'var(--primary-color)' : 'var(--warning)'}; font-weight: bold; font-size: 1.1rem;">
+                                            ${item.part}
+                                        </span>
+                                        <span style="margin: 0 10px; color: var(--text-light);">→</span>
+                                        <span style="font-family: 'Century Gothic', 'Roboto', sans-serif; color: var(--text-light);">
+                                            ${item.explanation}
+                                        </span>
+                                    </div>
+                                `).join('')}
+                            </div>
+
+                            ${content.formulaBreakdown.example ? `
+                                <div style="margin-top: 20px; padding: 15px; background: rgba(0, 255, 136, 0.1); border-radius: 8px; border: 2px solid var(--success);">
+                                    <p style="font-family: 'Century Gothic', 'Roboto', sans-serif; margin: 0; color: var(--text-light);">
+                                        <strong style="color: var(--success);">📝 Example:</strong> ${content.formulaBreakdown.example}
+                                    </p>
+                                </div>
+                            ` : ''}
+                        </div>
+                    ` : ''}
+
+                    <h3>Grading Sheet Scenario</h3>
+                    <p style="font-family: 'Century Gothic', 'Roboto', sans-serif; margin: 15px 0; line-height: 1.6;">
+                        ${content.scenario}
+                    </p>
+
+                    <h3>Examples</h3>
+                    <table class="example-table">
+                        <thead>
+                            <tr>
+                                <th>Formula</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${content.examples.map(ex => `
+                                <tr>
+                                    <td style="font-family: 'Courier New', monospace; color: var(--primary-color);">${ex.formula}</td>
+                                    <td style="font-family: 'Century Gothic', 'Roboto', sans-serif;">${ex.description}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                ${createSpreadsheetSimulator(funcName)}
+
+                <div class="exercise-area">
+                    <h3>Practice Exercises</h3>
+                    <p style="font-family: 'Century Gothic', 'Roboto', sans-serif; margin-bottom: 20px;">
+                        Complete all exercises to master the ${content.title} function. Type your formulas exactly as you would in Excel.
+                    </p>
+                    ${exercisesHTML}
+                </div>
+
+                <div class="navigation-buttons">
+                    <button class="btn" onclick="backToSelection()">Back to Functions</button>
+                    <button class="btn" id="completeBtn-${funcName}" onclick="completeFunction('${funcName}')" disabled>
+                        Mark as Complete
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('tutorialScreen').innerHTML = tutorialHTML;
+            showScreen('tutorialScreen');
+
+            // Check if already completed
+            if (gameState.completedFunctions.includes(funcName)) {
+                document.getElementById('completeBtn-' + funcName).disabled = false;
+                document.getElementById('completeBtn-' + funcName).textContent = 'Already Completed - Return';
+            }
+        }
+
+        function showHint(funcName, exerciseIndex) {
+            const hintBox = document.getElementById(`hint-${funcName}-${exerciseIndex}`);
+            hintBox.classList.toggle('show');
+        }
+
+        function normalizeFormula(formula) {
+            return formula.toUpperCase().replace(/\s+/g, '').replace(/"/g, '"').replace(/"/g, '"');
+        }
+
+        function checkAnswer(funcName, exerciseIndex) {
+            const userAnswer = document.getElementById(`answer-${funcName}-${exerciseIndex}`).value.trim();
+            const correctAnswer = functionContent[funcName].exercises[exerciseIndex].answer;
+            const feedback = document.getElementById(`feedback-${funcName}-${exerciseIndex}`);
+
+            if (!userAnswer) {
+                feedback.className = 'feedback error show';
+                feedback.textContent = 'Please enter a formula before submitting.';
+                return;
+            }
+
+            if (normalizeFormula(userAnswer) === normalizeFormula(correctAnswer)) {
+                feedback.className = 'feedback success show';
+                feedback.textContent = '✓ Correct! Your formula is perfect.';
+                gameState.exercisesCompleted++;
+                
+                // Check if all exercises for this function are completed
+                checkAllExercisesComplete(funcName);
+            } else {
+                feedback.className = 'feedback error show';
+                feedback.innerHTML = `✗ Not quite right. Your answer: <code style="color: var(--error);">${userAnswer}</code><br>
+                                     Try again or check the hint for guidance.`;
+            }
+        }
+
+        function checkAllExercisesComplete(funcName) {
+            const exercises = functionContent[funcName].exercises;
+            let allCorrect = true;
+
+            for (let i = 0; i < exercises.length; i++) {
+                const feedback = document.getElementById(`feedback-${funcName}-${i}`);
+                if (!feedback.classList.contains('success')) {
+                    allCorrect = false;
+                    break;
+                }
+            }
+
+            if (allCorrect) {
+                document.getElementById('completeBtn-' + funcName).disabled = false;
+            }
+        }
+
+        function completeFunction(funcName) {
+            if (!gameState.completedFunctions.includes(funcName)) {
+                gameState.completedFunctions.push(funcName);
+                updateProgress();
+            }
+            backToSelection();
+        }
+
+        function backToSelection() {
+            showScreen('functionSelectScreen');
+            updateProgress();
+        }
+
+        function showCompletionScreen() {
+            const endTime = new Date();
+            const timeSpent = Math.round((endTime - gameState.startTime) / 60000); // minutes
+
+            document.getElementById('certName').textContent = gameState.studentName;
+            document.getElementById('certSection').textContent = gameState.yearSection;
+            document.getElementById('certInstructor').textContent = gameState.instructorName;
+            document.getElementById('completionDate').textContent = endTime.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            document.getElementById('totalExercises').textContent = gameState.exercisesCompleted;
+            document.getElementById('timeSpent').textContent = timeSpent + ' minutes';
+
+            showScreen('completionScreen');
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && e.target.classList.contains('answer-input')) {
+                const inputId = e.target.id;
+                const parts = inputId.split('-');
+                if (parts.length === 3) {
+                    checkAnswer(parts[1], parseInt(parts[2]));
+                }
+            }
+        });
+    </script>
+</body>
+</html>
